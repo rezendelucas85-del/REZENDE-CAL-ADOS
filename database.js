@@ -1,101 +1,118 @@
-const fs = require('fs');
-const path = require('path');
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 
-const DATA_DIR = path.join(__dirname, 'data');
-const PRODUCTS_FILE = path.join(DATA_DIR, 'products.json');
-const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
-const ADMIN_FILE = path.join(DATA_DIR, 'admin.json');
-
-function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+async function connect() {
+  if (mongoose.connection.readyState >= 1) return;
+  await mongoose.connect(process.env.MONGODB_URI);
+  console.log('✅ MongoDB conectado');
 }
 
-function readJSON(file) {
-  if (!fs.existsSync(file)) return [];
-  const content = fs.readFileSync(file, 'utf-8');
-  return content ? JSON.parse(content) : [];
-}
+// ── Schemas ────────────────────────────────────────────────────
 
-function writeJSON(file, data) {
-  fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8');
-}
+const productSchema = new mongoose.Schema({
+  nome:      { type: String, required: true },
+  descricao: { type: String, default: '' },
+  preco:     { type: Number, required: true },
+  categoria: { type: String, required: true },
+  tamanhos:  [String],
+  estoque:   { type: Number, default: 0 },
+  imagem:    { type: String, default: '' },
+  imagemId:  { type: String, default: '' },
+  active:    { type: Boolean, default: true },
+}, { timestamps: true });
 
-function init() {
-  ensureDataDir();
+const orderSchema = new mongoose.Schema({
+  nome:       { type: String, required: true },
+  telefone:   { type: String, required: true },
+  email:      { type: String, default: '' },
+  endereco:   { type: String, required: true },
+  items:      [{ nome: String, tamanho: String, qty: Number, preco: Number }],
+  total:      { type: Number, required: true },
+  observacao: { type: String, default: '' },
+  status:     { type: String, default: 'novo' },
+}, { timestamps: true });
 
-  if (!fs.existsSync(PRODUCTS_FILE)) writeJSON(PRODUCTS_FILE, []);
-  if (!fs.existsSync(ORDERS_FILE)) writeJSON(ORDERS_FILE, []);
+const adminSchema = new mongoose.Schema({
+  username: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+});
 
-  if (!fs.existsSync(ADMIN_FILE)) {
-    const bcrypt = require('bcryptjs');
-    const hash = bcrypt.hashSync('admin123', 10);
-    writeJSON(ADMIN_FILE, { username: 'admin', password: hash });
+const Product = mongoose.models.Product || mongoose.model('Product', productSchema);
+const Order   = mongoose.models.Order   || mongoose.model('Order', orderSchema);
+const Admin   = mongoose.models.Admin   || mongoose.model('Admin', adminSchema);
+
+// ── Init (cria admin padrão se não existir) ────────────────────
+async function init() {
+  await connect();
+  const exists = await Admin.findOne({ username: 'admin' });
+  if (!exists) {
+    const hash = await bcrypt.hash('admin123', 10);
+    await Admin.create({ username: 'admin', password: hash });
+    console.log('✅ Admin criado (usuário: admin | senha: admin123)');
   }
 }
 
-// Products
-function getProducts(filters = {}) {
-  let products = readJSON(PRODUCTS_FILE);
-  if (filters.category) products = products.filter(p => p.category === filters.category);
-  if (filters.active !== undefined) products = products.filter(p => p.active === filters.active);
-  return products;
+// ── Products ───────────────────────────────────────────────────
+async function getProducts(filters = {}) {
+  await connect();
+  const query = {};
+  if (filters.active !== undefined) query.active = filters.active;
+  if (filters.category) query.categoria = filters.category;
+  return Product.find(query).sort({ createdAt: -1 }).lean();
 }
 
-function getProductById(id) {
-  return readJSON(PRODUCTS_FILE).find(p => p.id === id) || null;
+async function getProductById(id) {
+  await connect();
+  if (!mongoose.isValidObjectId(id)) return null;
+  return Product.findById(id).lean();
 }
 
-function createProduct(data) {
-  const products = readJSON(PRODUCTS_FILE);
-  const product = { id: Date.now().toString(), ...data, active: true, createdAt: new Date().toISOString() };
-  products.push(product);
-  writeJSON(PRODUCTS_FILE, products);
-  return product;
+async function createProduct(data) {
+  await connect();
+  const p = await Product.create(data);
+  return p.toObject();
 }
 
-function updateProduct(id, data) {
-  const products = readJSON(PRODUCTS_FILE);
-  const idx = products.findIndex(p => p.id === id);
-  if (idx === -1) return null;
-  products[idx] = { ...products[idx], ...data, id };
-  writeJSON(PRODUCTS_FILE, products);
-  return products[idx];
+async function updateProduct(id, data) {
+  await connect();
+  if (!mongoose.isValidObjectId(id)) return null;
+  return Product.findByIdAndUpdate(id, data, { new: true }).lean();
 }
 
-function deleteProduct(id) {
-  const products = readJSON(PRODUCTS_FILE);
-  const idx = products.findIndex(p => p.id === id);
-  if (idx === -1) return false;
-  products.splice(idx, 1);
-  writeJSON(PRODUCTS_FILE, products);
-  return true;
+async function deleteProduct(id) {
+  await connect();
+  if (!mongoose.isValidObjectId(id)) return false;
+  const result = await Product.findByIdAndDelete(id);
+  return !!result;
 }
 
-// Orders
-function getOrders() {
-  return readJSON(ORDERS_FILE);
+// ── Orders ─────────────────────────────────────────────────────
+async function getOrders() {
+  await connect();
+  return Order.find().sort({ createdAt: -1 }).lean();
 }
 
-function createOrder(data) {
-  const orders = readJSON(ORDERS_FILE);
-  const order = { id: Date.now().toString(), ...data, status: 'novo', createdAt: new Date().toISOString() };
-  orders.unshift(order);
-  writeJSON(ORDERS_FILE, orders);
-  return order;
+async function createOrder(data) {
+  await connect();
+  const o = await Order.create(data);
+  return o.toObject();
 }
 
-function updateOrderStatus(id, status) {
-  const orders = readJSON(ORDERS_FILE);
-  const idx = orders.findIndex(o => o.id === id);
-  if (idx === -1) return null;
-  orders[idx].status = status;
-  writeJSON(ORDERS_FILE, orders);
-  return orders[idx];
+async function updateOrderStatus(id, status) {
+  await connect();
+  if (!mongoose.isValidObjectId(id)) return null;
+  return Order.findByIdAndUpdate(id, { status }, { new: true }).lean();
 }
 
-// Admin
-function getAdmin() {
-  return fs.existsSync(ADMIN_FILE) ? JSON.parse(fs.readFileSync(ADMIN_FILE, 'utf-8')) : null;
+// ── Admin ──────────────────────────────────────────────────────
+async function getAdmin() {
+  await connect();
+  return Admin.findOne({ username: 'admin' }).lean();
 }
 
-module.exports = { init, getProducts, getProductById, createProduct, updateProduct, deleteProduct, getOrders, createOrder, updateOrderStatus, getAdmin };
+module.exports = {
+  init, connect,
+  getProducts, getProductById, createProduct, updateProduct, deleteProduct,
+  getOrders, createOrder, updateOrderStatus,
+  getAdmin,
+};
