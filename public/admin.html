@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – Rezende Calçados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="/img/logo.png" alt="Rezende Calçados" class="login-logo-img" />
+      </div>
+      <p class="login-sub">Painel Administrativo</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Usuário</label>
+          <input type="text" id="loginUser" value="admin" required />
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <div class="input-eye">
+            <input type="password" id="loginPass" value="admin123" required />
+            <button type="button" id="togglePass"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div id="loginError" class="login-error" style="display:none">Usuário ou senha incorretos</div>
+        <button type="submit" class="btn-primary btn-full">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div id="adminApp" style="display:none">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="/img/logo.png" alt="Rezende Calçados" class="sidebar-logo-img" />
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="produtos"><i class="fas fa-box"></i> Produtos</a>
+        <a href="#" class="nav-item" data-page="pedidos"><i class="fas fa-clipboard-list"></i> Pedidos</a>
+        <a href="/" target="_blank" class="nav-item"><i class="fas fa-store"></i> Ver Loja</a>
+      </nav>
+      <button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+      <!-- PRODUTOS PAGE -->
+      <div id="pageProdutos" class="page active">
+        <div class="page-header">
+          <h2><i class="fas fa-box"></i> Gerenciar Produtos</h2>
+          <button class="btn-primary" id="newProductBtn"><i class="fas fa-plus"></i> Novo Produto</button>
+        </div>
+
+        <div class="stats-row" id="statsRow">
+          <div class="stat-card"><i class="fas fa-box-open"></i><div><strong id="statTotal">0</strong><span>Total</span></div></div>
+          <div class="stat-card"><i class="fas fa-check-circle"></i><div><strong id="statAtivo">0</strong><span>Ativos</span></div></div>
+          <div class="stat-card"><i class="fas fa-tags"></i><div><strong id="statCats">0</strong><span>Categorias</span></div></div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="adminSearch" placeholder="Buscar produtos..." />
+            </div>
+            <select id="adminFilter">
+              <option value="">Todas categorias</option>
+              <option value="masculino">Masculino</option>
+              <option value="feminino">Feminino</option>
+              <option value="infantil">Infantil</option>
+              <option value="esportivo">Esportivo</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+          <div id="productsTable"></div>
+        </div>
+      </div>
+
+      <!-- PEDIDOS PAGE -->
+      <div id="pagePedidos" class="page">
+        <div class="page-header">
+          <h2><i class="fas fa-clipboard-list"></i> Pedidos</h2>
+          <button class="btn-secondary" onclick="loadOrders()"><i class="fas fa-sync"></i> Atualizar</button>
+        </div>
+        <div id="ordersContent"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL PRODUTO -->
+  <div class="modal-overlay" id="productFormModal" style="display:none">
+    <div class="modal">
+      <button class="modal-close" id="formModalClose"><i class="fas fa-times"></i></button>
+      <h2 id="formTitle"><i class="fas fa-plus-circle"></i> Novo Produto</h2>
+      <form id="productForm" enctype="multipart/form-data">
+        <input type="hidden" id="editId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome do produto *</label>
+            <input type="text" id="fNome" required placeholder="Ex: Tênis Air Max" />
+          </div>
+          <div class="form-group">
+            <label>Categoria *</label>
+            <select id="fCategoria" required>
+              <option value="">Selecione</option>
+              <option value="masculino">Masculino</option>
+              <option value="feminino">Feminino</option>
+              <option value="infantil">Infantil</option>
+              <option value="esportivo">Esportivo</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <textarea id="fDescricao" rows="2" placeholder="Descreva o produto..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Preço (R$) *</label>
+            <input type="number" id="fPreco" required step="0.01" min="0" placeholder="0,00" />
+          </div>
+          <div class="form-group">
+            <label>Estoque</label>
+            <input type="number" id="fEstoque" min="0" placeholder="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tamanhos disponíveis <span style="font-weight:400;color:var(--gray)">(clique para selecionar)</span></label>
+          <div class="size-picker" id="sizePicker">
+            <div class="size-group-label">Infantil</div>
+            <div class="size-picker-row" id="sizePickerInfantil"></div>
+            <div class="size-group-label" style="margin-top:10px">Adulto</div>
+            <div class="size-picker-row" id="sizePickerAdulto"></div>
+          </div>
+          <input type="hidden" id="fTamanhos" />
+        </div>
+        <div class="form-group">
+          <label>Imagem do produto</label>
+          <div class="img-upload" id="imgUploadArea">
+            <input type="file" id="fImagem" accept="image/*" style="display:none" />
+            <div id="imgPreview" class="img-preview-area">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Clique para selecionar uma imagem</p>
+              <span>JPG, PNG, WEBP — máx 5MB</span>
+            </div>
+          </div>
+        </div>
+        <div id="formError" class="form-error" style="display:none"></div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="cancelFormBtn">Cancelar</button>
+          <button type="submit" class="btn-primary" id="saveProductBtn"><i class="fas fa-save"></i> Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR EXCLUSÃO -->
+  <div class="modal-overlay" id="confirmDeleteModal" style="display:none">
+    <div class="modal modal-confirm">
+      <div class="confirm-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <h2>Excluir Produto?</h2>
+      <p>Você está prestes a excluir <strong id="confirmDeleteName"></strong>. Esta ação não pode ser desfeita.</p>
+      <div class="confirm-actions">
+        <button class="btn-secondary" onclick="closeConfirmDelete()">Cancelar</button>
+        <button class="btn-danger" onclick="deleteProduct()"><i class="fas fa-trash"></i> Sim, excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="adminToast"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

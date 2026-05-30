@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rezende Calçados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <!-- Linha 1: logo + busca + ícones -->
+    <div class="header-top">
+      <div class="container header-top-inner">
+        <a href="/" class="logo">
+          <img src="/img/logo.png" alt="Rezende Calçados" class="logo-img" />
+        </a>
+        <div class="header-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Busque por tênis, sandália, bota..." />
+        </div>
+        <div class="header-icons">
+          <button class="icon-btn" id="cartBtn" title="Carrinho">
+            <i class="fas fa-shopping-bag"></i>
+            <span class="cart-count" id="cartCount">0</span>
+            <span class="icon-label">Carrinho</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Linha 2: categorias -->
+    <nav class="header-nav">
+      <div class="container">
+        <a href="#" class="nav-cat active" data-cat="">Todos</a>
+        <a href="#" class="nav-cat" data-cat="masculino">Masculino</a>
+        <a href="#" class="nav-cat" data-cat="feminino">Feminino</a>
+        <a href="#" class="nav-cat" data-cat="infantil">Infantil</a>
+        <a href="#" class="nav-cat" data-cat="esportivo">Esportivo</a>
+        <a href="#" class="nav-cat nav-cat-outlet" data-cat="">Atacado</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section class="hero">
+    <div class="hero-slide">
+      <div class="hero-text">
+        <p class="hero-tag">Nova Coleção 2024</p>
+        <h1>Calçados para<br />toda a família</h1>
+        <p class="hero-sub">Do infantil ao adulto, encontre o par perfeito com qualidade e conforto.</p>
+        <div class="hero-btns">
+          <a href="#produtos" class="btn-primary">Comprar agora</a>
+          <a href="#" class="btn-outline" id="atacadoBtn"><i class="fab fa-whatsapp"></i> Atacado</a>
+        </div>
+      </div>
+      <div class="hero-badge-price">
+        <span class="from">a partir de</span>
+        <span class="price">R$ 59<sup>,99</sup></span>
+        <a href="#produtos" class="conferir-btn">CONFERIR</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIAS RÁPIDAS -->
+  <section class="cats-row">
+    <div class="container cats-grid">
+      <a href="#" class="cat-card" data-cat="masculino">
+        <i class="fas fa-male"></i>
+        <span>Masculino</span>
+      </a>
+      <a href="#" class="cat-card" data-cat="feminino">
+        <i class="fas fa-female"></i>
+        <span>Feminino</span>
+      </a>
+      <a href="#" class="cat-card" data-cat="infantil">
+        <i class="fas fa-child"></i>
+        <span>Infantil</span>
+      </a>
+      <a href="#" class="cat-card" data-cat="esportivo">
+        <i class="fas fa-running"></i>
+        <span>Esportivo</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ATACADO BANNER -->
+  <section class="atacado-banner">
+    <div class="container atacado-inner">
+      <div class="atacado-icon"><i class="fas fa-boxes"></i></div>
+      <div class="atacado-text">
+        <h3>Vendemos no Atacado!</h3>
+        <p>Preços especiais para revendedores e lojistas. Entre em contato e peça seu orçamento.</p>
+      </div>
+      <a href="#" class="btn-atacado" id="atacadoBtnBanner">
+        <i class="fab fa-whatsapp"></i> Falar sobre Atacado
+      </a>
+    </div>
+  </section>
+
+  <!-- PRODUTOS -->
+  <section class="section-produtos" id="produtos">
+    <div class="container">
+      <div class="section-header">
+        <h2>Nossos Produtos</h2>
+      </div>
+      <div class="products-grid" id="productsGrid">
+        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARRINHO SIDEBAR -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h3><i class="fas fa-shopping-bag"></i> Meu Carrinho</h3>
+      <button class="cart-close" id="cartClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty"><i class="fas fa-box-open"></i><p>Seu carrinho está vazio</p></div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="cart-total">
+        <span>Total</span>
+        <strong id="cartTotal">R$ 0,00</strong>
+      </div>
+      <button class="btn-primary btn-full" id="checkoutBtn">Finalizar Pedido</button>
+    </div>
+  </aside>
+
+  <!-- MODAL PRODUTO -->
+  <div class="modal-overlay" id="productModal" style="display:none">
+    <div class="modal">
+      <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CHECKOUT -->
+  <div class="modal-overlay" id="checkoutModal" style="display:none">
+    <div class="modal modal-checkout">
+      <button class="modal-close" id="checkoutClose"><i class="fas fa-times"></i></button>
+      <h2><i class="fas fa-clipboard-list"></i> Finalizar Pedido</h2>
+      <form id="checkoutForm">
+        <div class="form-group">
+          <label>Nome completo *</label>
+          <input type="text" id="nome" required placeholder="Seu nome" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Telefone / WhatsApp *</label>
+            <input type="tel" id="telefone" required placeholder="(00) 00000-0000" />
+          </div>
+          <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="email" placeholder="seu@email.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Endereço de entrega *</label>
+          <input type="text" id="endereco" required placeholder="Rua, número, bairro, cidade" />
+        </div>
+        <div class="form-group">
+          <label>Observação</label>
+          <textarea id="observacao" rows="2" placeholder="Alguma observação sobre o pedido?"></textarea>
+        </div>
+        <div class="order-summary" id="orderSummary"></div>
+        <button type="submit" class="btn-primary btn-full btn-whatsapp">
+          <i class="fab fa-whatsapp"></i> Confirmar via WhatsApp
+        </button>
+        <button type="button" class="btn-secondary btn-full" id="confirmOrderBtn">
+          <i class="fas fa-check"></i> Confirmar Pedido
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- WHATSAPP FLUTUANTE -->
+  <a href="#" class="whatsapp-float" id="whatsappFloat" title="Fale conosco">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/img/logo.png" alt="Rezende Calçados" class="footer-logo" />
+      </div>
+      <p>© 2024 Rezende Calçados. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="/js/store.js"></script>
+</body>
+</html>
